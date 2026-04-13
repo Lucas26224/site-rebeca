@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Psicóloga Rebeca Villar | Gestalt-terapia</title>
+    <style>
+        :root { --cor-principal: #13404d; --cor-fundo: #fdfdfd; --cor-texto: #333; --cor-destaque: #25d366; }
+        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; margin: 0; background-color: var(--cor-fundo); color: var(--cor-texto); line-height: 1.6; }
+        
+        .header { background-color: var(--cor-principal); color: white; padding: 60px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 20px; position: relative; overflow: hidden; }
+        @media (min-width: 768px) { .header { flex-direction: row; justify-content: center; text-align: left; gap: 50px; padding-right: 150px; } }
+        
+        .foto-circular { width: 180px; height: 180px; border-radius: 50%; border: 4px solid white; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.2); z-index: 2; background-color: #eee; }
+        
+        .titulo-header { z-index: 2; }
+        .titulo-header h1 { margin: 0; font-size: 2.2rem; font-weight: 500; }
+        .titulo-header p { margin: 5px 0 0; font-size: 1.1rem; opacity: 0.8; }
+        
+        .logo-direita { width: 120px; height: auto; opacity: 0.9; z-index: 2; }
+        @media (min-width: 768px) { .logo-direita { position: absolute; right: 40px; top: 50%; transform: translateY(-50%); width: 180px; } }
+
+        .menu-navegacao { background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.05); padding: 0 20px; display: flex; flex-wrap: wrap; justify-content: center; border-bottom: 1px solid #eaeaea; }
+        .menu-navegacao a { text-decoration: none; color: var(--cor-principal); font-weight: 500; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; padding: 20px 15px; transition: all 0.3s ease; border-bottom: 3px solid transparent; cursor: pointer; }
+        .menu-navegacao a:hover { color: var(--cor-destaque); }
+        .menu-navegacao a.ativo { color: var(--cor-destaque); border-bottom: 3px solid var(--cor-destaque); }
+
+        .container { max-width: 800px; margin: 40px auto; padding: 0 20px; min-height: 300px; }
+        .bloco { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 15px rgba(0,0,0,0.05); border-left: 6px solid var(--cor-principal); display: none; }
+        .bloco.ativo { display: block; animation: fadeIn 0.5s ease forwards; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .bloco h2 { margin-top: 0; color: var(--cor-principal); font-size: 1.5rem; font-weight: 500; }
+        .footer-wats { text-align: center; padding: 20px 0 40px 0; }
+        .btn-wats { background-color: var(--cor-destaque); color: white; padding: 15px 35px; border-radius: 50px; text-decoration: none; font-weight: bold; font-size: 1.1rem; transition: transform 0.2s; display: inline-block; }
+        
+        .localizacao-rodape { background-color: var(--cor-principal); color: white; text-align: center; padding: 40px 20px; margin-top: 20px; }
+        .bloco img { max-width: 100%; height: auto; border-radius: 4px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <img id="foto-perfil" src="https://via.placeholder.com/180" alt="Foto da Psicóloga" class="foto-circular">
+        <div class="titulo-header">
+            <h1 id="nome-exibicao">Rebeca Villar</h1>
+            <p id="funcao-exibicao">Psicóloga | CRP 17/9045</p>
+            <p style="font-size: 0.9rem; margin-top: 10px;">Gestalt-terapia</p>
+        </div>
+        <img src="https://firebasestorage.googleapis.com/v0/b/projeto-psicologa-ad037.firebasestorage.app/o/logo.png.png?alt=media&token=d562ad53-c1d3-4f6f-8433-13feef723883" alt="Logo Rebeca Villar" class="logo-direita">
+    </header>
+
+    <nav class="menu-navegacao">
+        <a id="nav-quem-sou-eu" class="ativo" onclick="mostrarAba('quem-sou-eu', this)">Quem Sou Eu</a>
+        <a id="nav-trabalhos" onclick="mostrarAba('trabalhos', this)">Trabalhos</a>
+        <a id="nav-textos" onclick="mostrarAba('textos', this)">Textos</a>
+        <a id="nav-publicacoes" onclick="mostrarAba('publicacoes', this)">Publicações</a>
+        <a id="nav-horarios-de-atendimento" onclick="mostrarAba('horarios-de-atendimento', this)">Horários de Atendimento</a>
+    </nav>
+
+    <div class="container" id="conteudo-dinamico"></div>
+
+    <div class="footer-wats">
+        <a id="link-wats" href="#" class="btn-wats" target="_blank">Agendar Consulta via WhatsApp</a>
+    </div>
+
+    <footer class="localizacao-rodape">
+        <p id="texto-endereco">Carregando endereço...</p>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC0MyKR081kVA0Xt3_ZcNsjFQg0EFPMT0g",
+            authDomain: "projeto-psicologa-ad037.firebaseapp.com",
+            projectId: "projeto-psicologa-ad037",
+            storageBucket: "projeto-psicologa-ad037.firebasestorage.app",
+            messagingSenderId: "180079923405",
+            appId: "1:180079923405:web:92d3cadf974b5ab7775984",
+            measurementId: "G-CTDWGLEYZY"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        async function carregarPerfil() {
+            try {
+                const docSnap = await getDoc(doc(db, "perfil", "contato"));
+                if (docSnap.exists()) {
+                    const dados = docSnap.data();
+                    if(dados.fotoUrl) document.getElementById('foto-perfil').src = dados.fotoUrl;
+                    if(dados.whatsapp) document.getElementById('link-wats').href = `https://wa.me/55${dados.whatsapp.replace(/\D/g,'')}`;
+                    if(dados.endereco) document.getElementById('texto-endereco').innerText = dados.endereco;
+                }
+            } catch(e) { console.error("Erro perfil:", e); }
+        }
+
+        async function carregarAbas() {
+            const container = document.getElementById('conteudo-dinamico');
+            const titulos = {"quem-sou-eu": "Quem Sou Eu", "trabalhos": "Trabalhos", "textos": "Textos", "publicacoes": "Publicações", "horarios-de-atendimento": "Horários de Atendimento"};
+            try {
+                const querySnapshot = await getDocs(collection(db, "abas"));
+                const abasSalvas = {};
+                querySnapshot.forEach((doc) => { abasSalvas[doc.id] = doc.data().html; });
+                container.innerHTML = ""; 
+                for (const [id, titulo] of Object.entries(titulos)) {
+                    const div = document.createElement('div');
+                    div.className = 'bloco';
+                    div.id = id;
+                    if(id === "quem-sou-eu") div.classList.add('ativo');
+                    div.innerHTML = `<h2>${titulo}</h2><div>${abasSalvas[id] || "Conteúdo não cadastrado."}</div>`;
+                    container.appendChild(div);
+                }
+            } catch(e) { console.error("Erro abas:", e); }
+        }
+
+        window.mostrarAba = function(idAba, elementoClicado) {
+            document.querySelectorAll('.bloco').forEach(b => b.classList.remove('ativo'));
+            document.getElementById(idAba).classList.add('ativo');
+            document.querySelectorAll('.menu-navegacao a').forEach(a => a.classList.remove('ativo'));
+            elementoClicado.classList.add('ativo');
+        };
+
+        carregarPerfil();
+        carregarAbas();
+    </script>
+</body>
+</html>

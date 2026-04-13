@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - Rebeca Villar</title>
+    
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+
+    <style>
+        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f4f7f6; margin: 0; color: #333; }
+        #tela-login { display: flex; height: 100vh; justify-content: center; align-items: center; }
+        .login-box { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 300px; text-align: center; }
+        .login-box input { width: 90%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; }
+        .login-box button { width: 100%; padding: 10px; background: #13404d; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 1rem; transition: 0.2s;}
+        .login-box button:hover { background: #0e2f38; }
+        
+        #painel-admin { display: none; max-width: 900px; margin: 40px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        h1 { color: #13404d; border-bottom: 2px solid #13404d; padding-bottom: 10px; margin-top: 0; }
+        h3 { color: #13404d; margin-top: 30px; }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #555; }
+        input[type="text"], select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        
+        #editor-container { height: 300px; background: #fff; }
+        
+        .btn-salvar { background: #25d366; color: white; border: none; padding: 15px 30px; font-size: 1.1rem; border-radius: 4px; cursor: pointer; font-weight: bold; display: block; width: 100%; margin-top: 30px; transition: 0.3s; }
+        .btn-salvar:hover { background: #1da851; }
+        
+        .perfil-box { display: flex; align-items: center; gap: 20px; background: #f9f9f9; padding: 20px; border-radius: 8px; border: 1px solid #eaeaea; }
+        .foto-preview { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #13404d; background-color: #ccc; }
+    </style>
+</head>
+<body>
+
+    <div id="tela-login">
+        <div class="login-box">
+            <h2 style="color: #13404d;">Acesso Restrito</h2>
+            <input type="text" id="usuario" placeholder="Usuário">
+            <input type="password" id="senha" placeholder="Senha">
+            <button onclick="fazerLogin()">Entrar no Painel</button>
+        </div>
+    </div>
+
+    <div id="painel-admin">
+        <h1>Painel da Psicóloga</h1>
+        <button onclick="sair()" style="float: right; margin-top: -50px; background: #cc0000; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;">Sair</button>
+
+        <h3>1. Contato e Endereço</h3>
+        <div class="form-group">
+            <label>Número do WhatsApp (Apenas números com DDD):</label>
+            <input type="text" id="admin-whatsapp" placeholder="Ex: 84999999999">
+        </div>
+        <div class="form-group">
+            <label>Endereço Completo:</label>
+            <input type="text" id="admin-endereco" placeholder="Ex: Edifício XYZ, Sala 100 - Tirol, Natal/RN">
+        </div>
+
+        <h3>2. Foto de Perfil</h3>
+        <div class="perfil-box">
+            <img src="" id="preview-foto" class="foto-preview" alt="Pré-visualização">
+            <div>
+                <label>Selecione uma nova foto para o cabeçalho:</label>
+                <input type="file" id="upload-foto" accept="image/png, image/jpeg">
+                <p style="font-size: 0.8rem; color: #777; margin-bottom: 0;">A foto será enviada ao clicar em salvar.</p>
+            </div>
+        </div>
+
+        <h3>3. Textos e Publicações</h3>
+        <div class="form-group">
+            <label>Qual tópico você quer editar agora?</label>
+            <select id="seletor-aba">
+                <option value="quem-sou-eu">Quem Sou Eu</option>
+                <option value="trabalhos">Trabalhos</option>
+                <option value="textos">Textos</option>
+                <option value="publicacoes">Publicações</option>
+                <option value="horarios-de-atendimento">Horários de Atendimento</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Conteúdo da Aba:</label>
+            <div id="editor-container"></div>
+        </div>
+
+        <button class="btn-salvar" id="btn-salvar-dados" onclick="salvarTudo()">Salvar Alterações no Banco de Dados</button>
+    </div>
+
+    <script>
+        var quill = new Quill('#editor-container', {
+            theme: 'snow',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic', 'underline'], 
+                    [{ 'list': 'ordered'}, { 'list': 'bullet' }], 
+                    ['link', 'image'], 
+                    ['clean']
+                ]
+            }
+        });
+
+        document.getElementById('upload-foto').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) { document.getElementById('preview-foto').src = e.target.result; }
+                reader.readAsDataURL(file);
+            }
+        });
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-firestore.js";
+        import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.11.0/firebase-storage.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyC0MyKR081kVA0Xt3_ZcNsjFQg0EFPMT0g",
+            authDomain: "projeto-psicologa-ad037.firebaseapp.com",
+            projectId: "projeto-psicologa-ad037",
+            storageBucket: "projeto-psicologa-ad037.firebasestorage.app",
+            messagingSenderId: "180079923405",
+            appId: "1:180079923405:web:92d3cadf974b5ab7775984",
+            measurementId: "G-CTDWGLEYZY"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const storage = getStorage(app);
+
+        // Carregar dados salvos ao logar
+        async function carregarDadosExistentes() {
+            const docSnap = await getDoc(doc(db, "perfil", "contato"));
+            if (docSnap.exists()) {
+                const dados = docSnap.data();
+                document.getElementById('admin-whatsapp').value = dados.whatsapp || "";
+                document.getElementById('admin-endereco').value = dados.endereco || "";
+                if (dados.fotoUrl) {
+                    document.getElementById('preview-foto').src = dados.fotoUrl;
+                }
+            }
+        }
+
+        window.fazerLogin = function() {
+            const usuario = document.getElementById('usuario').value;
+            const senha = document.getElementById('senha').value;
+            if(usuario === "Rebeca Villar" && senha === "Rebeca179045") {
+                document.getElementById('tela-login').style.display = 'none';
+                document.getElementById('painel-admin').style.display = 'block';
+                carregarDadosExistentes();
+            } else {
+                alert("Usuário ou senha incorretos!");
+            }
+        };
+
+        window.sair = function() {
+            location.reload();
+        };
+
+        window.salvarTudo = async function() {
+            const btn = document.getElementById('btn-salvar-dados');
+            btn.innerText = "Processando... Aguarde.";
+            btn.disabled = true;
+            btn.style.backgroundColor = "#ccc";
+
+            const wats = document.getElementById('admin-whatsapp').value;
+            const endereco = document.getElementById('admin-endereco').value;
+            const abaSelecionada = document.getElementById('seletor-aba').value;
+            const conteudoHTML = quill.root.innerHTML;
+            const arquivoFoto = document.getElementById('upload-foto').files[0];
+
+            try {
+                let dadosPerfil = {
+                    whatsapp: wats,
+                    endereco: endereco
+                };
+
+                // Se houver uma nova foto selecionada, faz o upload para o Storage
+                if (arquivoFoto) {
+                    const storageRef = ref(storage, 'fotos/perfil.jpg');
+                    await uploadBytes(storageRef, arquivoFoto);
+                    const urlPublica = await getDownloadURL(storageRef);
+                    dadosPerfil.fotoUrl = urlPublica;
+                }
+
+                // 1. Salva os dados de Perfil (incluindo a URL da foto se houver)
+                await setDoc(doc(db, "perfil", "contato"), dadosPerfil, { merge: true });
+
+                // 2. Salva o texto do editor
+                await setDoc(doc(db, "abas", abaSelecionada), {
+                    html: conteudoHTML
+                }, { merge: true });
+
+                alert("Sucesso! Tudo foi salvo no Firebase.");
+            } catch (error) {
+                console.error("Erro detalhado:", error);
+                alert("Erro ao salvar. Verifique o console (F12).");
+            } finally {
+                btn.innerText = "Salvar Alterações no Banco de Dados";
+                btn.disabled = false;
+                btn.style.backgroundColor = "#25d366";
+            }
+        };
+    </script>
+</body>
+</html>
